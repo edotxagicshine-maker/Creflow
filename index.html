@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<title>CreatorFlow – Captions, Titles, Hooks & Ideas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>Creator<span>Flow</span></h1>
+    <p>Captions, titles, hooks and ideas. Free, instant, works offline.</p>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="tab on" data-tab="captions" role="tab">Captions</button>
+    <button class="tab" data-tab="titles" role="tab">Titles</button>
+    <button class="tab" data-tab="hooks" role="tab">Hooks</button>
+    <button class="tab" data-tab="ideas" role="tab">Ideas</button>
+  </nav>
+
+  <section class="panel">
+    <label for="topic">Your topic</label>
+    <input id="topic" type="text" maxlength="60" placeholder="e.g. video editing, fitness, travel" autocomplete="off">
+    <div id="toneWrap">
+      <label for="tone">Tone</label>
+      <select id="tone">
+        <option value="fun">Fun</option>
+        <option value="pro">Professional</option>
+        <option value="emo">Emotional</option>
+      </select>
+    </div>
+    <button id="go" class="go">Generate</button>
+  </section>
+
+  <section id="out" class="out" aria-live="polite">
+    <p class="empty">Enter a topic and tap Generate. Tap Generate again for fresh options.</p>
+  </section>
+
+  <footer>Template-based generator. No AI, no servers, nothing leaves your phone.</footer>
+</main>
+<div id="toast" class="toast">Copied</div>
+<script src="script.js"></script>
+</body>
+</html>
