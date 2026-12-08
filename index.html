@@ -3,45 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07080f">
-<title>CreatorFlow – Captions, Titles, Hooks & Ideas</title>
+<meta name="theme-color" content="#05050d">
+<meta name="description" content="CreatorFlow: free reel captions, hooks, titles and content ideas in English, Hinglish and Hindi.">
+<title>CreatorFlow – Create Beyond Limits</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="app">
-  <header class="top">
-    <h1>Creator<span>Flow</span></h1>
-    <p>Captions, titles, hooks and ideas. Free, instant, works offline.</p>
-  </header>
+<div class="bg" aria-hidden="true"><i></i><i></i></div>
 
-  <nav class="tabs" id="tabs" role="tablist">
-    <button class="tab on" data-tab="captions" role="tab">Captions</button>
-    <button class="tab" data-tab="titles" role="tab">Titles</button>
-    <button class="tab" data-tab="hooks" role="tab">Hooks</button>
-    <button class="tab" data-tab="ideas" role="tab">Ideas</button>
-  </nav>
+<header class="hdr" id="hdr">
+  <div class="wrap bar">
+    <a class="logo" href="#top">Creator<span>Flow</span></a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="#studio">Studio</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#studio" class="mini">Start free</a>
+    </nav>
+    <button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
 
-  <section class="panel">
-    <label for="topic">Your topic</label>
-    <input id="topic" type="text" maxlength="60" placeholder="e.g. video editing, fitness, travel" autocomplete="off">
-    <div id="toneWrap">
-      <label for="tone">Tone</label>
-      <select id="tone">
-        <option value="fun">Fun</option>
-        <option value="pro">Professional</option>
-        <option value="emo">Emotional</option>
-      </select>
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="badge">Free forever · Works offline · No sign-up</p>
+      <h1>Create Beyond Limits</h1>
+      <p class="sub">Reel captions, hooks, titles and content ideas in English, Hinglish and Hindi. Pick a topic, get ready-to-post options in a second.</p>
+      <div class="ctas">
+        <a class="cta" href="#studio">Open the Studio</a>
+        <a class="ghost" href="#features">See what's inside</a>
+      </div>
+      <ul class="stats">
+        <li><b>3</b> languages</li><li><b>4</b> generators</li><li><b>₹0</b> cost</li>
+      </ul>
     </div>
-    <button id="go" class="go">Generate</button>
+    <div class="mock glass" aria-hidden="true">
+      <small>Sample output · Hinglish caption</small>
+      <p>POV: Finally video editing samajh aa gaya ✨<br>Aisi aur videos ke liye follow karo!</p>
+      <em>#reelsindia #viralreels #videoediting</em>
+      <div class="mock-row"><span>☆ Save</span><span class="on">Copy</span></div>
+    </div>
   </section>
 
-  <section id="out" class="out" aria-live="polite">
-    <p class="empty">Enter a topic and tap Generate. Tap Generate again for fresh options.</p>
+  <section class="wrap sec" id="studio">
+    <div class="dash glass">
+      <div class="dash-head">
+        <div><h2>Creator Studio</h2><p>Your dashboard for everything you post.</p></div>
+        <div class="langs" id="langs" role="group" aria-label="Content language">
+          <button class="lang on" data-l="en" type="button">English</button>
+          <button class="lang" data-l="hg" type="button">Hinglish</button>
+          <button class="lang" data-l="hi" type="button">हिन्दी</button>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Generators">
+        <button class="tab on" data-tab="captions" type="button">Captions</button>
+        <button class="tab" data-tab="hooks" type="button">Hooks</button>
+        <button class="tab" data-tab="titles" type="button">Titles</button>
+        <button class="tab" data-tab="ideas" type="button">Ideas</button>
+        <button class="tab" data-tab="saved" type="button">Saved <b id="count">0</b></button>
+      </nav>
+      <div class="dash-body">
+        <section class="panel" id="panel">
+          <label for="topic">What is your reel about?</label>
+          <input id="topic" type="text" maxlength="60" placeholder="e.g. video editing, gym, travel vlog" autocomplete="off">
+          <div class="chips" id="chips">
+            <button type="button" data-t="video editing">Video editing</button>
+            <button type="button" data-t="fitness">Fitness</button>
+            <button type="button" data-t="travel vlog">Travel</button>
+            <button type="button" data-t="side hustle">Side hustle</button>
+            <button type="button" data-t="cooking">Cooking</button>
+          </div>
+          <div id="toneWrap">
+            <label for="tone">Tone</label>
+            <select id="tone">
+              <option value="fun">Fun and energetic</option>
+              <option value="pro">Professional</option>
+              <option value="emo">Emotional</option>
+            </select>
+          </div>
+          <button id="go" class="go" type="button">Generate</button>
+        </section>
+        <section id="out" class="out" aria-live="polite"></section>
+      </div>
+    </div>
   </section>
 
-  <footer>Template-based generator. No AI, no servers, nothing leaves your phone.</footer>
+  <section class="wrap sec" id="features">
+    <h2 class="sh">Everything a creator posts, covered</h2>
+    <div class="grid">
+      <button class="feat glass" type="button" data-go="captions"><i>✍️</i><h3>Captions</h3><p>Three tones, matching hashtags, in three languages.</p></button>
+      <button class="feat glass" type="button" data-go="hooks"><i>⚡</i><h3>Hooks</h3><p>Opening lines that stop the scroll in the first second.</p></button>
+      <button class="feat glass" type="button" data-go="titles"><i>🎬</i><h3>Titles</h3><p>Clear, clickable titles for Shorts and long videos.</p></button>
+      <button class="feat glass" type="button" data-go="ideas"><i>💡</i><h3>Ideas</h3><p>Fresh content angles when you're out of ideas.</p></button>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="how">
+    <h2 class="sh">Three steps to your next post</h2>
+    <ol class="steps">
+      <li class="glass"><b>1</b><h3>Enter a topic</h3><p>Type your own or tap a quick topic.</p></li>
+      <li class="glass"><b>2</b><h3>Choose language and tone</h3><p>English, Hinglish or Hindi.</p></li>
+      <li class="glass"><b>3</b><h3>Copy or save</h3><p>Saved items stay on your device.</p></li>
+    </ol>
+  </section>
 </main>
-<div id="toast" class="toast">Copied</div>
+
+<footer class="foot wrap">
+  <p><b>CreatorFlow</b> © <span id="yr"></span></p>
+  <p>Built on ready-made templates, not AI. Everything runs in your browser.</p>
+</footer>
+<div id="toast" class="toast" role="status">Copied</div>
 <script src="script.js"></script>
 </body>
 </html>
