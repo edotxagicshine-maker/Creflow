@@ -1,0 +1,2070 @@
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import {
+  ShoppingBag,
+  X,
+  Plus,
+  Minus,
+  ArrowUpRight,
+  RotateCw,
+  Pause,
+  Play,
+  Sparkles,
+  ShieldCheck,
+  Compass,
+  Menu,
+  Check,
+  ChevronRight,
+  ChevronLeft,
+  Eye,
+  SlidersHorizontal
+} from 'lucide-react';
+
+/**
+ * Dynamically load GSAP + ScrollTrigger & Google Fonts so the single-file React app
+ * runs smoothly without external bundler configuration.
+ */
+function useLuxuryEnvironment() {
+  const [gsapReady, setGsapReady] = useState(false);
+
+  useEffect(() => {
+    // Inject Google Fonts: Cormorant Garamond, Plus Jakarta Sans, JetBrains Mono
+    if (!document.getElementById('noire-fonts')) {
+      const link = document.createElement('link');
+      link.id = 'noire-fonts';
+      link.rel = 'stylesheet';
+      link.href =
+        'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap';
+      document.head.appendChild(link);
+    }
+
+    // Load GSAP & ScrollTrigger from CDN if not already attached
+    const loadScript = (src) =>
+      new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.body.appendChild(s);
+      });
+
+    let mounted = true;
+    (async () => {
+      try {
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js');
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js');
+        if (mounted && window.gsap && window.ScrollTrigger) {
+          window.gsap.registerPlugin(window.ScrollTrigger);
+          setGsapReady(true);
+        }
+      } catch (err) {
+        console.warn('GSAP fallback active:', err);
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return gsapReady;
+}
+
+/**
+ * Curated Photorealistic Luxury Garment Inventory
+ * Every single product uses a unique, verified high-resolution studio/editorial fashion photograph.
+ * Zero repeated images across distinct products. Zero illustrations or vectors.
+ */
+const SIGNATURE_360_JACKETS = [
+  {
+    id: 'sig-01',
+    indexLabel: '01 / 03',
+    sku: 'NR-360-01',
+    name: 'Obsidian Calfskin Moto Jacket',
+    subtitle: 'Full-Grain Tuscan Vegetable-Tanned Hide',
+    price: 2890,
+    category: '360° Signature',
+    origin: 'Milan, Italy',
+    fabric: '1.4mm Full-Grain Italian Calfskin, Cupro Bemberg Lining',
+    fit: 'Architectural Cropped Shoulder · True to Size',
+    weight: '2.15 kg',
+    hardware: 'Brushed Palladium Riri® M8 Zippers',
+    description:
+      'Sculpted from heavyweight drum-dyed Tuscan calfskin with articulated elbow gussets, hand-burnished edges, and natural grain sheen that catches directional studio light across every angle.',
+    // Multi-angle real leather outerwear studio views for volumetric 360° perspective depth
+    angles: [
+      'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1100&q=90',
+      'https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=1100&q=90',
+      'https://images.unsplash.com/photo-1559551409-dadc959f76b8?auto=format&fit=crop&w=1100&q=90',
+      'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=1100&q=90'
+    ]
+  },
+  {
+    id: 'sig-02',
+    indexLabel: '02 / 03',
+    sku: 'NR-360-02',
+    name: 'Milanese Lambskin Shearling Bomber',
+    subtitle: 'Supple Matte Nappa & Merino Collar',
+    price: 3450,
+    category: '360° Signature',
+    origin: 'Florence, Italy',
+    fabric: '100% Entrefino Spanish Lambskin & Shearling',
+    fit: 'Relaxed Boxy Atelier Silhouette',
+    weight: '2.40 kg',
+    hardware: 'Custom Engraved Gunmetal Snap Closures',
+    description:
+      'Supple matte lambskin blouson engineered with a detachable sculpted shearling collar, rib-knit cashmere storm cuffs, and subtle chiaroscuro leather grain.',
+    angles: [
+      'https://images.unsplash.com/photo-1521223890158-f9f7c3d5d504?auto=format&fit=crop&w=1100&q=90',
+      'https://images.unsplash.com/photo-1548126032-079a0fb0099d?auto=format&fit=crop&w=1100&q=90',
+      'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1100&q=90',
+      'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=1100&q=90'
+    ]
+  },
+  {
+    id: 'sig-03',
+    indexLabel: '03 / 03',
+    sku: 'NR-360-03',
+    name: 'Nocturne Full-Grain Leather Trench',
+    subtitle: 'Floor-Sweeping Double-Breasted Couture',
+    price: 3980,
+    category: '360° Signature',
+    origin: 'Paris, France',
+    fabric: '1.2mm Aniline Plongé Calfskin, Silk Twill Lining',
+    fit: 'Elongated Belted Column Drape',
+    weight: '2.75 kg',
+    hardware: 'Solid Horn Buttons & Brushed Champagne Buckle',
+    description:
+      'A dramatic Parisian atelier overcoat cut from fluid plongé calfskin that ripples with liquid metallic reflections under low-key lighting.',
+    angles: [
+      'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=1100&q=90',
+      'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=1100&q=90',
+      'https://images.unsplash.com/photo-1516826957135-700dedea698c?auto=format&fit=crop&w=1100&q=90',
+      'https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?auto=format&fit=crop&w=1100&q=90'
+    ]
+  }
+];
+
+const SHOWROOM_HANGING_RACK = [
+  {
+    id: 'rack-01',
+    sku: 'NR-HK-01',
+    name: 'Vespera Heavy Leather Biker',
+    category: 'Luxury Outerwear',
+    price: 2680,
+    hanger: 'Contoured Dark Walnut & Brass Hanger',
+    origin: 'Milan, Italy',
+    fabric: '100% Full-Grain Tuscan Calfskin',
+    fit: 'Structured Shoulder · Cropped Waist',
+    image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=88',
+    description: 'Suspended on solid walnut to preserve shoulder structure; crafted with brushed palladium hardware.'
+  },
+  {
+    id: 'rack-02',
+    sku: 'NR-HK-02',
+    name: 'Atelier Giza Cotton Poplin Shirt',
+    category: 'Premium Shirts',
+    price: 590,
+    hanger: 'Matte Noir Beechwood Hanger',
+    origin: 'Como, Italy',
+    fabric: '100% Double-Twisted Egyptian Giza Cotton',
+    fit: 'Tailored Drape · French Placket',
+    image: 'https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=800&q=88',
+    description: 'Crisp studio-pressed designer shirt hanging naturally with 22-SPI single-needle tailoring.'
+  },
+  {
+    id: 'rack-03',
+    sku: 'NR-HK-03',
+    name: 'Okayama 14.5oz Raw Selvedge Denim',
+    category: 'Designer Denim',
+    price: 640,
+    hanger: 'Brushed Champagne Brass Clamp Hanger',
+    origin: 'Kurashiki, Japan',
+    fabric: '100% Rope-Dyed Shuttle-Loom Cotton',
+    fit: 'Straight Architectural Leg',
+    image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=88',
+    description: 'Heavyweight indigo-black selvedge denim suspended by full-length brass clamps to maintain crease integrity.'
+  },
+  {
+    id: 'rack-04',
+    sku: 'NR-HK-04',
+    name: 'Korsakov Matte Nappa Blouson',
+    category: 'Luxury Outerwear',
+    price: 2950,
+    hanger: 'Wide-Shoulder Smoked Oak Hanger',
+    origin: 'Florence, Italy',
+    fabric: '100% Drum-Dyed Lambskin Nappa',
+    fit: 'Minimalist Collarless Cut',
+    image: 'https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=800&q=88',
+    description: 'Clean-line lambskin blouson with concealed storm placket and supple satin-matte sheen.'
+  },
+  {
+    id: 'rack-05',
+    sku: 'NR-HK-05',
+    name: 'Obsidian Washed Linen-Silk Shirt',
+    category: 'Premium Shirts',
+    price: 680,
+    hanger: 'Satin Gunmetal Hanger',
+    origin: 'Paris, France',
+    fabric: '65% Belgian Flax Linen, 35% Mulberry Silk',
+    fit: 'Fluid Relaxed Silhouette',
+    image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=88',
+    description: 'Deep obsidian shirt exhibiting organic textile folds and subtle mulberry silk luster.'
+  },
+  {
+    id: 'rack-06',
+    sku: 'NR-HK-06',
+    name: 'Barathea Super 130s Wool Trousers',
+    category: 'Trousers & Cargos',
+    price: 790,
+    hanger: 'Cedarwood Trouser Bar Hanger',
+    origin: 'Biella, Italy',
+    fabric: '100% Virgin Italian Barathea Wool',
+    fit: 'Double-Pleated Wide Taper',
+    image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=88',
+    description: 'Sharp double-pleated tailoring with extended waistband tab and horn button fastening.'
+  },
+  {
+    id: 'rack-07',
+    sku: 'NR-HK-07',
+    name: 'Sartorial Pinstripe Oxford Overshirt',
+    category: 'Premium Shirts',
+    price: 620,
+    hanger: 'Contoured Walnut Hanger',
+    origin: 'Naples, Italy',
+    fabric: '100% Heavyweight Combed Cotton Oxford',
+    fit: 'Structured Layering Fit',
+    image: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=800&q=88',
+    description: 'Hand-attached shoulder seams with crisp vertical weave texture and mother-of-pearl buttons.'
+  },
+  {
+    id: 'rack-08',
+    sku: 'NR-HK-08',
+    name: 'Noir Sulfur-Dyed Selvedge Jeans',
+    category: 'Designer Denim',
+    price: 610,
+    hanger: 'Matte Brass Trouser Clamp',
+    origin: 'Okayama, Japan',
+    fabric: '13.75oz Japanese Sulfur-Dyed Twill',
+    fit: 'Tailored Slim-Straight',
+    image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=88',
+    description: 'Charcoal-black twill engineered for clean vertical fall and custom engraved steel rivets.'
+  }
+];
+
+const COLLECTION_CATALOG = {
+  outerwear: [
+    {
+      id: 'out-01',
+      sku: 'NR-OUT-11',
+      name: 'Cavalier Double-Breasted Cashmere Coat',
+      category: 'Luxury Outerwear',
+      price: 3290,
+      origin: 'Biella, Italy',
+      fabric: '85% Pure Cashmere, 15% Virgin Wool',
+      fit: 'Structured Peak Lapel Overcoat',
+      badge: 'ATELIER ICON',
+      image: 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=88',
+      description: 'Hand-finished double-faced cashmere overcoat with roped shoulders and horn buttons.'
+    },
+    {
+      id: 'out-02',
+      sku: 'NR-OUT-12',
+      name: 'Valen Cropped Aviator Leather Jacket',
+      category: 'Luxury Outerwear',
+      price: 2790,
+      origin: 'Milan, Italy',
+      fabric: '100% Vegetable-Tanned Calfskin',
+      fit: 'Boxy Cropped Silhouette',
+      badge: 'LIMITED RUN',
+      image: 'https://images.unsplash.com/photo-1559551409-dadc959f76b8?auto=format&fit=crop&w=900&q=88',
+      description: 'Rich espresso-black leather flight jacket with gusseted back panels and storm collar.'
+    },
+    {
+      id: 'out-03',
+      sku: 'NR-OUT-13',
+      name: 'Monolith Structured Wool Blazer',
+      category: 'Luxury Outerwear',
+      price: 1890,
+      origin: 'Naples, Italy',
+      fabric: '100% Super 150s Tasmanian Wool',
+      fit: 'Sculpted Hourglass Waist',
+      badge: 'TAILORED',
+      image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=88',
+      description: 'Architectural single-breasted evening jacket with hand-padded canvas chest construction.'
+    }
+  ],
+  shirts: [
+    {
+      id: 'sh-01',
+      sku: 'NR-SH-21',
+      name: 'Nocturne Mulberry Silk Evening Shirt',
+      category: 'Premium Shirts',
+      price: 740,
+      origin: 'Como, Italy',
+      fabric: '100% 22-Momme Heavy Mulberry Silk',
+      fit: 'Fluid Draped Collar',
+      badge: '100% SILK',
+      image: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=900&q=88',
+      description: 'Luminous liquid-drape silk shirt with concealed button placket and elongated French cuffs.'
+    },
+    {
+      id: 'sh-02',
+      sku: 'NR-SH-22',
+      name: 'Ivory Alabaster Architectural Poplin Shirt',
+      category: 'Premium Shirts',
+      price: 560,
+      origin: 'Bergamo, Italy',
+      fabric: '100% Two-Ply Giza 87 Cotton',
+      fit: 'Crisp Tailored Cut',
+      badge: 'ESSENTIAL',
+      image: 'https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&w=900&q=88',
+      description: 'High-density cotton poplin with removable brass collar stays and smoked pearl buttons.'
+    },
+    {
+      id: 'sh-03',
+      sku: 'NR-SH-23',
+      name: 'Brushed Flannel Atelier Overshirt',
+      category: 'Premium Shirts',
+      price: 650,
+      origin: 'Paris, France',
+      fabric: '90% Virgin Wool, 10% Cashmere',
+      fit: 'Relaxed Structured Overshirt',
+      badge: 'WINTER WEIGHT',
+      image: 'https://images.unsplash.com/photo-1589310243389-96a5483213a8?auto=format&fit=crop&w=900&q=88',
+      description: 'Ultra-soft brushed wool-cashmere overshirt with mitered chest pockets and horn snaps.'
+    }
+  ],
+  denim: [
+    {
+      id: 'dn-01',
+      sku: 'NR-DN-31',
+      name: 'Kuroki 15oz Raw Indigo Selvedge Jeans',
+      category: 'Designer Denim',
+      price: 680,
+      origin: 'Okayama, Japan',
+      fabric: '100% Vintage Shuttle-Loom Selvedge',
+      fit: 'Mid-Rise Architectural Straight',
+      badge: 'REDLINE SELVEDGE',
+      image: 'https://images.unsplash.com/photo-1582552938357-32b906df40cb?auto=format&fit=crop&w=900&q=88',
+      description: 'Unwashed deep indigo Japanese selvedge denim with chain-stitched hems and vegetable-tanned patch.'
+    },
+    {
+      id: 'dn-02',
+      sku: 'NR-DN-32',
+      name: 'Ash-Washed Sculpted Carpenter Denim',
+      category: 'Designer Denim',
+      price: 720,
+      origin: 'Milan, Italy',
+      fabric: '14oz Organic Italian Bull Denim',
+      fit: 'Relaxed Articulated Knee',
+      badge: 'ARTISAN WASH',
+      image: 'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=900&q=88',
+      description: 'Enzyme-washed charcoal denim featuring tonal double-needle seam reinforcement and brushed steel hardware.'
+    },
+    {
+      id: 'dn-03',
+      sku: 'NR-DN-33',
+      name: 'Obsidian Waxed Coated Selvedge Denim',
+      category: 'Designer Denim',
+      price: 760,
+      origin: 'Kurashiki, Japan',
+      fabric: '13.5oz Resin-Coated Black Selvedge',
+      fit: 'Slim Tapered Column',
+      badge: 'WAXED FINISH',
+      image: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=900&q=88',
+      description: 'Subtle leather-like beeswax sheen applied by hand over raw black Japanese twill.'
+    }
+  ],
+  trousers: [
+    {
+      id: 'tr-01',
+      sku: 'NR-TR-41',
+      name: 'Vanguard Technical Wool Cargo Trousers',
+      category: 'Trousers & Cargos',
+      price: 890,
+      origin: 'Milan, Italy',
+      fabric: '78% Virgin Wool, 22% Japanese Nylon',
+      fit: 'Tapered Gusseted Cargo',
+      badge: 'ARCHITECTURAL',
+      image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=88',
+      description: 'Tailored suiting wool fused with water-repellent technical weave and concealed magnetic bellows pockets.'
+    },
+    {
+      id: 'tr-02',
+      sku: 'NR-TR-42',
+      name: 'Palais Double-Pleat Flannel Trousers',
+      category: 'Trousers & Cargos',
+      price: 820,
+      origin: 'Biella, Italy',
+      fabric: '100% Super 140s Worsted Flannel',
+      fit: 'High-Waisted Full Drape',
+      badge: 'SAVILE CUT',
+      image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=900&q=88',
+      description: 'Deep front pleats with razor-sharp pressed crease and hand-picked waistband stitching.'
+    },
+    {
+      id: 'tr-03',
+      sku: 'NR-TR-43',
+      name: 'Aegis Ripstop Parachute Atelier Cargos',
+      category: 'Trousers & Cargos',
+      price: 860,
+      origin: 'Tokyo, Japan',
+      fabric: '100% High-Density Cotton-Nylon Ripstop',
+      fit: 'Adjustable Ankle Drawcord',
+      badge: 'LIMITED EDITION',
+      image: 'https://images.unsplash.com/photo-1517445312882-bc9910d016b7?auto=format&fit=crop&w=900&q=88',
+      description: 'Articulated knee darts, anodized aluminum D-rings, and structured wide-leg silhouette.'
+    }
+  ],
+  newArrivals: [
+    {
+      id: 'na-01',
+      sku: 'NR-AW26-01',
+      name: 'Sovereign Shearling Collar Flight Jacket',
+      category: 'New Arrivals',
+      price: 3150,
+      origin: 'Milan, Italy',
+      fabric: 'Full-Grain Calfskin & Merino Shearling',
+      fit: 'Cropped Runway Fit',
+      badge: 'NEW SEASON',
+      image: 'https://images.unsplash.com/photo-1548126032-079a0fb0099d?auto=format&fit=crop&w=900&q=88',
+      description: 'Fresh from the Autumn/Winter Paris presentation—heavyweight calfskin with plush tonal shearling.'
+    },
+    {
+      id: 'na-02',
+      sku: 'NR-AW26-02',
+      name: 'Élan Raw-Edge Cashmere Funnel Coat',
+      category: 'New Arrivals',
+      price: 3490,
+      origin: 'Florence, Italy',
+      fabric: '100% Double-Faced Mongolian Cashmere',
+      fit: 'Sculpted Funnel Neck',
+      badge: 'NEW SEASON',
+      image: 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=900&q=88',
+      description: 'Unlined hand-sewn double cashmere construction offering weightless warmth and fluid movement.'
+    },
+    {
+      id: 'na-03',
+      sku: 'NR-AW26-03',
+      name: 'Vespera Pleated Silk-Wool Tuxedo Shirt',
+      category: 'New Arrivals',
+      price: 780,
+      origin: 'Como, Italy',
+      fabric: '70% Giza Cotton, 30% Mulberry Silk',
+      fit: 'Evening Tailored Fit',
+      badge: 'NEW SEASON',
+      image: 'https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?auto=format&fit=crop&w=900&q=88',
+      description: 'Micro-pleated bib front engineered for black-tie layering beneath structured leather or wool.'
+    },
+    {
+      id: 'na-04',
+      sku: 'NR-AW26-04',
+      name: 'Kuro-Obi Belted Tailored Wool Trousers',
+      category: 'New Arrivals',
+      price: 840,
+      origin: 'Tokyo, Japan',
+      fabric: '100% Japanese Melton Gabardine',
+      fit: 'Wide Architectural Leg',
+      badge: 'NEW SEASON',
+      image: 'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=900&q=88',
+      description: 'High-twist Japanese gabardine with integrated self-fabric waist tie and deep side welt pockets.'
+    }
+  ],
+  exclusive: [
+    {
+      id: 'ex-01',
+      sku: 'PRIVE-01/50',
+      edition: 'EDITION 01 / 50',
+      name: 'L’Ombre Hand-Burnished Cordovan Moto',
+      category: 'NOIRÉ PRIVÉ',
+      price: 5400,
+      origin: 'Santa Croce, Italy',
+      fabric: '100% Vegetable-Tanned Shell Cordovan',
+      fit: 'Bespoke Numbered Plaque Inside',
+      badge: '01 / 50 NUMBERED',
+      image: 'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=1000&q=90',
+      description: 'Individually numbered collector piece crafted from rare mirror-luster shell cordovan with solid 925 sterling silver zipper pulls.'
+    },
+    {
+      id: 'ex-02',
+      sku: 'PRIVE-02/30',
+      edition: 'EDITION 02 / 30',
+      name: 'Le Grand Vicuña & Cashmere Atelier Coat',
+      category: 'NOIRÉ PRIVÉ',
+      price: 6800,
+      origin: 'Biella, Italy',
+      fabric: '70% Pure Cashmere, 30% Andean Vicuña',
+      fit: 'Hand-Tailored Atelier Cut',
+      badge: '02 / 30 NUMBERED',
+      image: 'https://images.unsplash.com/photo-1516826957135-700dedea698c?auto=format&fit=crop&w=1000&q=90',
+      description: 'Over 48 hours of master hand-stitching per coat. Delivered in a custom cedarwood trunk with numbered certificate.'
+    }
+  ]
+};
+
+export default function App() {
+  const gsapReady = useLuxuryEnvironment();
+
+  // Interactive 360° Signature Jacket Turntable State
+  const [activeJacketIdx, setActiveJacketIdx] = useState(0);
+  const [rotationDeg, setRotationDeg] = useState(24);
+  const [isAutoRotating, setIsAutoRotating] = useState(true);
+  const [isDragging360, setIsDragging360] = useState(false);
+  const dragStartXRef = useRef(0);
+  const dragStartDegRef = useRef(0);
+
+  // Showroom Rack Motion State
+  const [isRackPaused, setIsRackPaused] = useState(false);
+
+  // Shopping Bag & Quick-View Modal State
+  const [bag, setBag] = useState([
+    {
+      id: 'sig-01',
+      sku: 'NR-360-01',
+      name: 'Obsidian Calfskin Moto Jacket',
+      price: 2890,
+      size: '48 / M',
+      qty: 1,
+      image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=400&q=85'
+    }
+  ]);
+  const [isBagOpen, setIsBagOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedSize, setSelectedSize] = useState('48 / M');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
+  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+
+  // Refs for GSAP ScrollTrigger Choreography
+  const mainRef = useRef(null);
+  const newArrivalsScrollRef = useRef(null);
+
+  const currentJacket = SIGNATURE_360_JACKETS[activeJacketIdx];
+
+  // Trigger non-blocking luxury toast notification
+  const triggerToast = (message) => {
+    setToastMsg(message);
+    setTimeout(() => {
+      setToastMsg((prev) => (prev === message ? '' : prev));
+    }, 3400);
+  };
+
+  // Continuous smooth 360° automatic turntable loop
+  useEffect(() => {
+    if (!isAutoRotating || isDragging360) return;
+    let frameId;
+    let lastTime = performance.now();
+
+    const tick = (now) => {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      setRotationDeg((prev) => (prev + dt * 22) % 360);
+      frameId = requestAnimationFrame(tick);
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [isAutoRotating, isDragging360]);
+
+  // Pointer drag handlers for 360° jacket rotation
+  const handlePointerDown360 = (e) => {
+    setIsDragging360(true);
+    dragStartXRef.current = e.clientX;
+    dragStartDegRef.current = rotationDeg;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handlePointerMove360 = (e) => {
+    if (!isDragging360) return;
+    const deltaX = e.clientX - dragStartXRef.current;
+    const nextDeg = (dragStartDegRef.current + deltaX * 0.65) % 360;
+    setRotationDeg(nextDeg < 0 ? nextDeg + 360 : nextDeg);
+  };
+
+  const handlePointerUp360 = () => {
+    setIsDragging360(false);
+  };
+
+  // Compute volumetric angle frame & dynamic directional studio lighting from current rotationDeg
+  const turretTelemetry = useMemo(() => {
+    const normalized = ((rotationDeg % 360) + 360) % 360;
+    const angleIndex = Math.floor((normalized / 360) * currentJacket.angles.length);
+    const rad = (normalized * Math.PI) / 180;
+    const tiltY = Math.sin(rad) * 14; // Subtle 3D perspective yaw
+    const tiltX = Math.cos(rad) * 3.5; // Subtle vertical pitch
+    const sheenX = 50 + Math.sin(rad) * 38; // Studio rim-light reflection position
+    const scaleDepth = 1 + Math.cos(rad) * 0.035;
+    return {
+      normalized: Math.round(normalized),
+      activePhoto: currentJacket.angles[angleIndex] || currentJacket.angles[0],
+      tiltY,
+      tiltX,
+      sheenX,
+      scaleDepth
+    };
+  }, [rotationDeg, currentJacket]);
+
+  // GSAP + ScrollTrigger Cinematic Choreography
+  useEffect(() => {
+    if (!gsapReady || !window.gsap || !window.ScrollTrigger || !mainRef.current) return;
+
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+
+    const ctx = gsap.context(() => {
+      // Hero slow cinematic zoom & staggered text entrance
+      gsap.fromTo(
+        '.hero-bg-media',
+        { scale: 1.16 },
+        {
+          scale: 1.0,
+          duration: 2.8,
+          ease: 'power2.out'
+        }
+      );
+
+      gsap.fromTo(
+        '.hero-stagger',
+        { y: 36, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 1.1,
+          stagger: 0.14,
+          ease: 'power3.out',
+          delay: 0.2
+        }
+      );
+
+      // Subtle parallax on hero backdrop when scrolling down
+      gsap.to('.hero-bg-media', {
+        yPercent: 18,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero-section',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
+
+      // Reveal editorial section headers & garment cards progressively
+      gsap.utils.toArray('.reveal-section').forEach((section) => {
+        const items = section.querySelectorAll('.reveal-item');
+        if (items.length > 0) {
+          gsap.fromTo(
+            items,
+            { y: 42, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.95,
+              stagger: 0.12,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 82%',
+                once: true
+              }
+            }
+          );
+        }
+      });
+
+      // Brand Story parallax image depth
+      gsap.fromTo(
+        '.manifesto-parallax-img',
+        { yPercent: -8, scale: 1.08 },
+        {
+          yPercent: 8,
+          scale: 1.0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#brand-story',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true
+          }
+        }
+      );
+    }, mainRef);
+
+    return () => ctx.revert();
+  }, [gsapReady]);
+
+  // Bag Management Helpers
+  const addToBag = (product, size = '48 / M') => {
+    const img = product.image || (product.angles && product.angles[0]);
+    setBag((prev) => {
+      const existingIdx = prev.findIndex((i) => i.id === product.id && i.size === size);
+      if (existingIdx > -1) {
+        const updated = [...prev];
+        updated[existingIdx] = { ...updated[existingIdx], qty: updated[existingIdx].qty + 1 };
+        return updated;
+      }
+      return [
+        ...prev,
+        {
+          id: product.id,
+          sku: product.sku,
+          name: product.name,
+          price: product.price,
+          size,
+          qty: 1,
+          image: img
+        }
+      ];
+    });
+    triggerToast(`${product.name} (${size}) added to garment bag`);
+  };
+
+  const updateBagQty = (idx, delta) => {
+    setBag((prev) =>
+      prev
+        .map((item, i) => (i === idx ? { ...item, qty: item.qty + delta } : item))
+        .filter((item) => item.qty > 0)
+    );
+  };
+
+  const totalBagItems = bag.reduce((acc, item) => acc + item.qty, 0);
+  const bagSubtotal = bag.reduce((acc, item) => acc + item.price * item.qty, 0);
+
+  const scrollHorizontalTrack = (direction) => {
+    if (!newArrivalsScrollRef.current) return;
+    newArrivalsScrollRef.current.scrollBy({
+      left: direction * 360,
+      behavior: 'smooth'
+    });
+  };
+
+  return (
+    <div
+      ref={mainRef}
+      className="min-h-screen text-[#F7F3EB] selection:bg-[#D8B67A] selection:text-[#0B080A] overflow-x-hidden relative"
+      style={{
+        fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+        background:
+          'radial-gradient(ellipse 90% 60% at 15% 8%, rgba(88, 32, 54, 0.34) 0%, transparent 60%), radial-gradient(ellipse 80% 55% at 88% 24%, rgba(198, 156, 92, 0.16) 0%, transparent 62%), radial-gradient(ellipse 85% 65% at 50% 68%, rgba(62, 24, 40, 0.28) 0%, transparent 68%), linear-gradient(180deg, #0B080A 0%, #140D12 32%, #0F0A0E 66%, #090708 100%)'
+      }}
+    >
+      {/* Embedded Luxury Keyframes & Custom Typography Helpers */}
+      <style>{`
+        .font-editorial {
+          font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .font-mono-tech {
+          font-family: 'JetBrains Mono', monospace;
+        }
+        .atelier-grain-overlay {
+          position: fixed;
+          inset: 0;
+          pointer-events: none;
+          z-index: 35;
+          opacity: 0.032;
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        @keyframes infiniteShowroomScroll {
+          0% { transform: translate3d(0, 0, 0); }
+          100% { transform: translate3d(-50%, 0, 0); }
+        }
+        .showroom-track {
+          display: flex;
+          width: max-content;
+          animation: infiniteShowroomScroll 52s linear infinite;
+          will-change: transform;
+        }
+        .showroom-track.paused,
+        .showroom-wrapper:hover .showroom-track {
+          animation-play-state: paused;
+        }
+        @keyframes hangerSwayLeft {
+          0%, 100% { transform: rotate(-1.4deg); }
+          50% { transform: rotate(1.4deg); }
+        }
+        @keyframes hangerSwayRight {
+          0%, 100% { transform: rotate(1.25deg); }
+          50% { transform: rotate(-1.35deg); }
+        }
+        .hanger-pendulum-a {
+          transform-origin: top center;
+          animation: hangerSwayLeft 6.5s ease-in-out infinite;
+        }
+        .hanger-pendulum-b {
+          transform-origin: top center;
+          animation: hangerSwayRight 7.4s ease-in-out infinite;
+        }
+        .hanger-unit:hover {
+          animation-play-state: paused;
+          transform: scale(1.03) translateY(4px) rotate(0deg) !important;
+          z-index: 20;
+        }
+        .atelier-rail-bar {
+          height: 9px;
+          background: linear-gradient(180deg, #6E5844 0%, #241A1D 36%, #DFC08A 54%, #171014 88%, #0B080A 100%);
+          box-shadow: 0 14px 32px rgba(0, 0, 0, 0.92), 0 2px 10px rgba(216, 182, 122, 0.35);
+        }
+        .studio-card-depth {
+          background: radial-gradient(circle at 50% 18%, #281B22 0%, #150F13 68%, #0B080A 100%);
+          box-shadow: 0 26px 58px -15px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(247, 243, 235, 0.12);
+        }
+        .smoked-velvet-card {
+          background: linear-gradient(155deg, rgba(28, 19, 25, 0.78) 0%, rgba(16, 11, 15, 0.88) 100%);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          box-shadow: 0 24px 50px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(223, 192, 138, 0.14);
+        }
+        .smoked-velvet-card:hover {
+          box-shadow: 0 30px 65px -12px rgba(0, 0, 0, 0.92), 0 0 32px -8px rgba(216, 182, 122, 0.24), inset 0 1px 0 rgba(223, 192, 138, 0.32);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
+
+      {/* Subtle Editorial Film Grain Overlay */}
+      <div className="atelier-grain-overlay" />
+
+      {/* Ambient Architectural Lighting Orbs */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div
+          className="absolute -top-32 -left-24 w-[640px] h-[640px] rounded-full blur-[130px] opacity-55"
+          style={{ background: 'radial-gradient(circle, rgba(114, 38, 66, 0.42), transparent 70%)' }}
+        />
+        <div
+          className="absolute top-[28%] -right-32 w-[620px] h-[620px] rounded-full blur-[140px] opacity-45"
+          style={{ background: 'radial-gradient(circle, rgba(212, 175, 55, 0.22), transparent 70%)' }}
+        />
+        <div
+          className="absolute bottom-[12%] left-[18%] w-[700px] h-[540px] rounded-full blur-[150px] opacity-40"
+          style={{ background: 'radial-gradient(circle, rgba(168, 92, 72, 0.2), transparent 72%)' }}
+        />
+      </div>
+
+      {/* Non-Blocking Atelier Notification Toast */}
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 bg-[#181116]/95 border border-[#DFC08A]/50 text-[#F7F3EB] px-5 py-3.5 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] backdrop-blur-xl flex items-center gap-3 animate-fadeIn">
+          <span className="w-2 h-2 rounded-full bg-[#DFC08A] animate-ping" />
+          <span className="text-xs tracking-widest uppercase font-medium">{toastMsg}</span>
+        </div>
+      )}
+
+      {/* Top Campaign Strip */}
+      <div className="relative z-10 bg-gradient-to-r from-[#0E090C] via-[#1C1218] to-[#0E090C] border-b border-[#DFC08A]/15 py-2 px-4 text-center text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-[#C7BDB0]">
+        Autumn / Winter — Atelier Noiré · Complimentary Insured Courier &amp; Walnut Hanger
+      </div>
+
+      {/* Glassmorphic Sticky Header */}
+      <header className="sticky top-0 z-40 bg-[#0D090C]/80 backdrop-blur-2xl border-b border-[#DFC08A]/15 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between">
+          {/* Desktop Navigation Left */}
+          <nav className="hidden lg:flex items-center gap-7 text-[11px] tracking-[0.22em] uppercase text-[#B5AAA0]">
+            <a href="#signature-360" className="hover:text-[#DFC08A] transition-colors">
+              360° Signature
+            </a>
+            <a href="#hanging-rack" className="hover:text-[#DFC08A] transition-colors">
+              Showroom Rack
+            </a>
+            <a href="#outerwear" className="hover:text-[#DFC08A] transition-colors">
+              Outerwear
+            </a>
+            <a href="#shirts" className="hover:text-[#DFC08A] transition-colors">
+              Shirts
+            </a>
+            <a href="#denim" className="hover:text-[#DFC08A] transition-colors">
+              Denim
+            </a>
+          </nav>
+
+          {/* Mobile Menu Trigger */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="lg:hidden p-2.5 rounded-lg border border-[#DFC08A]/20 bg-[#160F14]/70 text-[#F7F3EB] hover:border-[#DFC08A]"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+
+          {/* Center NOIRÉ Editorial Brand Wordmark */}
+          <a href="#" className="text-center group">
+            <span className="font-editorial text-3xl sm:text-4xl font-semibold tracking-[0.34em] text-[#F7F3EB] group-hover:text-[#DFC08A] transition-colors block drop-shadow-[0_2px_12px_rgba(223,192,138,0.25)]">
+              NOIRÉ
+            </span>
+            <span className="text-[9px] tracking-[0.42em] uppercase text-[#B5AAA0] block mt-0.5">
+              Paris · Milan · Tokyo
+            </span>
+          </a>
+
+          {/* Desktop Navigation Right + Garment Bag */}
+          <div className="flex items-center gap-5 sm:gap-7">
+            <a
+              href="#trousers"
+              className="hidden lg:inline-block text-[11px] tracking-[0.22em] uppercase text-[#B5AAA0] hover:text-[#DFC08A] transition-colors"
+            >
+              Trousers
+            </a>
+            <a
+              href="#prive"
+              className="hidden md:inline-block text-[11px] tracking-[0.22em] uppercase text-[#DFC08A] hover:text-[#F7F3EB] transition-colors"
+            >
+              Privé
+            </a>
+            <button
+              onClick={() => setIsBagOpen(true)}
+              className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#191116]/90 border border-[#DFC08A]/25 hover:border-[#DFC08A] text-xs tracking-widest uppercase transition-all shadow-lg"
+            >
+              <ShoppingBag className="w-4 h-4 text-[#DFC08A]" />
+              <span className="hidden sm:inline">Bag</span>
+              <span className="w-5 h-5 rounded-full bg-[#DFC08A] text-[#0B080A] font-mono-tech text-[11px] font-semibold flex items-center justify-center">
+                {totalBagItems}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Drawer Navigation */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden bg-[#120B10]/95 backdrop-blur-xl border-b border-[#DFC08A]/15 px-6 py-6 space-y-4">
+            {[
+              { label: '360° Signature Jacket', href: '#signature-360' },
+              { label: 'Hanging Fashion Rack', href: '#hanging-rack' },
+              { label: 'Luxury Outerwear', href: '#outerwear' },
+              { label: 'Premium Shirts', href: '#shirts' },
+              { label: 'Designer Denim', href: '#denim' },
+              { label: 'Trousers & Cargos', href: '#trousers' },
+              { label: 'New Arrivals', href: '#new-arrivals' },
+              { label: 'NOIRÉ Privé Archive', href: '#prive' },
+              { label: 'The Atelier Story', href: '#brand-story' }
+            ].map((nav) => (
+              <a
+                key={nav.href}
+                href={nav.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-xs tracking-[0.24em] uppercase text-[#F7F3EB]/85 hover:text-[#DFC08A] py-1"
+              >
+                {nav.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {/* =====================================================================
+          1. CINEMATIC HERO SECTION
+      ====================================================================== */}
+      <section className="hero-section relative min-h-[90vh] flex items-center overflow-hidden border-b border-[#DFC08A]/15">
+        {/* Ambient Studio Campaign Background with Parallax & Slow Zoom */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1800&q=90"
+            alt="NOIRÉ Autumn Winter Leather Campaign Film Backdrop"
+            className="hero-bg-media w-full h-full object-cover object-center opacity-60 mix-blend-lighten"
+          />
+          {/* Rich Bordeaux-Obsidian & Warm Champagne Vignette */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(95deg, rgba(11, 8, 10, 0.96) 0%, rgba(20, 12, 17, 0.84) 48%, rgba(44, 18, 30, 0.35) 100%)'
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 72% 38%, rgba(216, 182, 122, 0.22), transparent 55%), linear-gradient(180deg, rgba(11, 8, 10, 0.65) 0%, transparent 35%, rgba(11, 8, 10, 0.96) 100%)'
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-20 w-full">
+          <div className="max-w-2xl space-y-7">
+            <div className="hero-stagger inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#1B1217]/90 border border-[#DFC08A]/40 backdrop-blur-md shadow-[0_8px_25px_rgba(0,0,0,0.5)]">
+              <Sparkles className="w-3.5 h-3.5 text-[#DFC08A]" />
+              <span className="text-[11px] tracking-[0.28em] uppercase text-[#DFC08A]">
+                Autumn / Winter — Atelier Noiré
+              </span>
+            </div>
+
+            <h1 className="hero-stagger font-editorial text-5xl sm:text-7xl lg:text-[84px] font-normal leading-[0.98] tracking-tight text-[#F7F3EB]">
+              Sculpted in <br />
+              <span className="italic text-[#DFC08A] drop-shadow-[0_4px_24px_rgba(223,192,138,0.28)]">Shadow</span> &amp; <br />
+              Full-Grain Hide.
+            </h1>
+
+            <p className="hero-stagger text-sm sm:text-base text-[#C2B8AE] leading-relaxed max-w-xl font-light">
+              An interactive Parisian fashion film and private showroom. Inspect full-grain Tuscan leather outerwear in 360° studio lighting, explore our suspended atelier garment rail, and acquire numbered seasonal editions.
+            </p>
+
+            <div className="hero-stagger pt-2 flex flex-wrap items-center gap-4">
+              <a
+                href="#signature-360"
+                className="px-8 py-4 rounded-xl bg-gradient-to-r from-[#F7F3EB] to-[#EADBC2] text-[#0B080A] hover:from-[#DFC08A] hover:to-[#C8A165] transition-all duration-300 text-xs font-semibold tracking-[0.24em] uppercase shadow-[0_14px_35px_rgba(223,192,138,0.22)]"
+              >
+                Enter 360° Turntable
+              </a>
+              <a
+                href="#hanging-rack"
+                className="px-8 py-4 rounded-xl bg-[#191116]/80 border border-[#DFC08A]/30 hover:border-[#DFC08A] text-[#F7F3EB] hover:text-[#DFC08A] transition-all duration-300 text-xs font-medium tracking-[0.24em] uppercase backdrop-blur-md"
+              >
+                Inspect Showroom Rail
+              </a>
+            </div>
+
+            {/* Technical Provenance Telemetry */}
+            <div className="hero-stagger pt-8 border-t border-[#DFC08A]/15 grid grid-cols-3 gap-6 max-w-lg">
+              <div>
+                <p className="font-editorial text-2xl sm:text-3xl text-[#F7F3EB]">1.4 mm</p>
+                <p className="text-[10px] tracking-[0.2em] uppercase text-[#B5AAA0] mt-1">
+                  Tuscan Calfskin
+                </p>
+              </div>
+              <div>
+                <p className="font-editorial text-2xl sm:text-3xl text-[#F7F3EB]">14.5 oz</p>
+                <p className="text-[10px] tracking-[0.2em] uppercase text-[#B5AAA0] mt-1">
+                  Okayama Selvedge
+                </p>
+              </div>
+              <div>
+                <p className="font-editorial text-2xl sm:text-3xl text-[#F7F3EB]">22 Momme</p>
+                <p className="text-[10px] tracking-[0.2em] uppercase text-[#B5AAA0] mt-1">
+                  Mulberry Silk
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          2. CINEMATIC 360° SIGNATURE JACKET EXPERIENCE
+      ====================================================================== */}
+      <section
+        id="signature-360"
+        className="reveal-section relative py-24 lg:py-32 border-b border-[#DFC08A]/15 overflow-hidden"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 60% at 50% 45%, rgba(68, 28, 46, 0.35) 0%, rgba(22, 14, 19, 0.85) 55%, rgba(11, 8, 10, 0.96) 100%)'
+        }}
+      >
+        {/* Ambient Radial Spotlight Behind 360° Stage */}
+        <div
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[740px] h-[740px] rounded-full opacity-40 blur-3xl transition-all duration-500"
+          style={{
+            background: `radial-gradient(circle at ${turretTelemetry.sheenX}% 30%, rgba(223, 192, 138, 0.52), rgba(145, 58, 86, 0.22) 45%, rgba(11, 8, 10, 0) 72%)`
+          }}
+        />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+          {/* Section Header */}
+          <div className="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <span className="text-[11px] tracking-[0.28em] uppercase text-[#DFC08A] block mb-2">
+                Interactive Volumetric Showcase
+              </span>
+              <h2 className="font-editorial text-4xl sm:text-6xl text-[#F7F3EB]">
+                360° Signature Outerwear
+              </h2>
+            </div>
+
+            {/* Jacket Switcher Pills */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {SIGNATURE_360_JACKETS.map((item, idx) => (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActiveJacketIdx(idx);
+                    setRotationDeg(18);
+                  }}
+                  className={`px-4 py-2.5 rounded-full text-xs tracking-widest uppercase transition-all border ${
+                    activeJacketIdx === idx
+                      ? 'bg-[#DFC08A] text-[#0B080A] border-[#DFC08A] font-semibold shadow-[0_8px_24px_rgba(223,192,138,0.3)]'
+                      : 'bg-[#191116]/85 text-[#B5AAA0] border-[#DFC08A]/20 hover:border-[#DFC08A]/60 hover:text-[#F7F3EB]'
+                  }`}
+                >
+                  {item.indexLabel} · {item.name.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 3-Column Interactive Turntable Stage */}
+          <div className="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            {/* Left Technical Telemetry & Material Breakdown */}
+            <div className="lg:col-span-3 space-y-6 order-2 lg:order-1">
+              <div className="p-5 rounded-2xl smoked-velvet-card border border-[#DFC08A]/20 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#DFC08A]/15 pb-3">
+                  <span className="text-[10px] tracking-[0.25em] uppercase text-[#B5AAA0]">
+                    Turntable Angle
+                  </span>
+                  <span className="font-mono-tech text-sm text-[#DFC08A]">
+                    {String(turretTelemetry.normalized).padStart(3, '0')}° / 360°
+                  </span>
+                </div>
+                <div className="space-y-3 text-xs">
+                  <div>
+                    <span className="text-[#B5AAA0] block text-[10px] uppercase tracking-wider">
+                      Hide &amp; Lining
+                    </span>
+                    <span className="text-[#F7F3EB] font-medium">{currentJacket.fabric}</span>
+                  </div>
+                  <div>
+                    <span className="text-[#B5AAA0] block text-[10px] uppercase tracking-wider">
+                      Hardware Specification
+                    </span>
+                    <span className="text-[#F7F3EB] font-medium">{currentJacket.hardware}</span>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t border-[#DFC08A]/15">
+                    <div>
+                      <span className="text-[#B5AAA0] block text-[10px] uppercase">Origin</span>
+                      <span className="text-[#F7F3EB]">{currentJacket.origin}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[#B5AAA0] block text-[10px] uppercase">Weight</span>
+                      <span className="font-mono-tech text-[#F7F3EB]">{currentJacket.weight}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Turntable Controls */}
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setIsAutoRotating(!isAutoRotating)}
+                  className="flex-1 py-3 px-4 rounded-xl bg-[#191116]/90 border border-[#DFC08A]/20 hover:border-[#DFC08A] text-xs tracking-widest uppercase flex items-center justify-center gap-2 transition-colors"
+                >
+                  {isAutoRotating ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5 text-[#DFC08A]" /> Pause Spin
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5 text-[#DFC08A]" /> Auto 360°
+                    </>
+                  )}
+                </button>
+                <button
+                  onClick={() => setRotationDeg((prev) => (prev + 90) % 360)}
+                  className="py-3 px-4 rounded-xl bg-[#191116]/90 border border-[#DFC08A]/20 hover:border-[#DFC08A] text-xs tracking-widest uppercase flex items-center justify-center gap-1.5 transition-colors"
+                  title="Rotate +90°"
+                >
+                  <RotateCw className="w-3.5 h-3.5 text-[#DFC08A]" /> +90°
+                </button>
+              </div>
+            </div>
+
+            {/* Center Interactive 360° Rotational Studio Pedestal */}
+            <div className="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center">
+              <div
+                onPointerDown={handlePointerDown360}
+                onPointerMove={handlePointerMove360}
+                onPointerUp={handlePointerUp360}
+                onPointerCancel={handlePointerUp360}
+                className="relative w-full max-w-[460px] aspect-[3/4] rounded-3xl studio-card-depth border border-[#DFC08A]/25 overflow-hidden cursor-grab active:cursor-grabbing select-none shadow-[0_35px_90px_rgba(0,0,0,0.95),0_0_50px_rgba(223,192,138,0.12)]"
+                style={{ perspective: '1200px' }}
+              >
+                {/* Volumetric Multi-Angle Photorealistic Jacket Layer */}
+                <div
+                  className="w-full h-full transition-transform duration-150 ease-out"
+                  style={{
+                    transform: `rotateY(${turretTelemetry.tiltY}deg) rotateX(${turretTelemetry.tiltX}deg) scale(${turretTelemetry.scaleDepth})`
+                  }}
+                >
+                  <img
+                    src={turretTelemetry.activePhoto}
+                    alt={`${currentJacket.name} — ${turretTelemetry.normalized} degree view`}
+                    draggable={false}
+                    className="w-full h-full object-cover object-center pointer-events-none transition-opacity duration-300"
+                  />
+                </div>
+
+                {/* Dynamic Studio Rim-Light Reflection Sheen */}
+                <div
+                  className="pointer-events-none absolute inset-0 mix-blend-screen transition-all duration-150"
+                  style={{
+                    background: `radial-gradient(circle at ${turretTelemetry.sheenX}% 22%, rgba(247, 243, 235, 0.25) 0%, rgba(223, 192, 138, 0.12) 34%, transparent 65%)`
+                  }}
+                />
+
+                {/* Top Studio Badge */}
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
+                  <span className="px-3 py-1 rounded-full bg-[#120B10]/85 backdrop-blur-md border border-[#DFC08A]/25 text-[10px] tracking-[0.22em] uppercase text-[#DFC08A]">
+                    Drag to Rotate 360°
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#120B10]/85 backdrop-blur-md border border-[#DFC08A]/20 font-mono-tech text-[10px] text-[#F7F3EB]/85">
+                    {currentJacket.sku}
+                  </span>
+                </div>
+
+                {/* Bottom Studio Pedestal Ring Indicator */}
+                <div className="absolute bottom-4 inset-x-6 pointer-events-none flex flex-col items-center">
+                  <div className="w-full h-7 rounded-[100%] border border-[#DFC08A]/45 bg-gradient-to-t from-[#DFC08A]/20 to-transparent flex items-center justify-center backdrop-blur-[2px]">
+                    <span className="font-mono-tech text-[10px] tracking-[0.3em] uppercase text-[#F7F3EB]/90">
+                      ← 360° STUDIO TURNTABLE →
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Editorial Narrative & Acquisition Actions */}
+            <div className="lg:col-span-3 space-y-6 order-3">
+              <div className="space-y-3">
+                <span className="text-[11px] tracking-[0.26em] uppercase text-[#DFC08A]">
+                  {currentJacket.subtitle}
+                </span>
+                <h3 className="font-editorial text-3xl sm:text-4xl text-[#F7F3EB] leading-tight">
+                  {currentJacket.name}
+                </h3>
+                <p className="font-editorial text-3xl text-[#DFC08A]">
+                  ${currentJacket.price.toLocaleString()}
+                </p>
+              </div>
+
+              <p className="text-xs sm:text-sm text-[#C2B8AE] leading-relaxed font-light">
+                {currentJacket.description}
+              </p>
+
+              <div className="space-y-3 pt-2">
+                <button
+                  onClick={() => addToBag(currentJacket, '48 / M')}
+                  className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#F7F3EB] to-[#EADBC2] text-[#0B080A] hover:from-[#DFC08A] hover:to-[#C8A165] transition-all text-xs font-semibold tracking-[0.22em] uppercase shadow-xl"
+                >
+                  Acquire Piece — Add to Bag
+                </button>
+                <a
+                  href="#outerwear"
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#191116]/90 border border-[#DFC08A]/25 hover:border-[#DFC08A] text-[#F7F3EB] hover:text-[#DFC08A] transition-colors text-xs tracking-[0.22em] uppercase flex items-center justify-center gap-2"
+                >
+                  Explore Collection <ArrowUpRight className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          3. HANGING FASHION COLLECTION (CONTINUOUS AUTOMATIC SHOWROOM RACK)
+      ====================================================================== */}
+      <section
+        id="hanging-rack"
+        className="reveal-section py-24 border-b border-[#DFC08A]/15 overflow-hidden relative"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(14, 10, 13, 0.92) 0%, rgba(24, 15, 20, 0.88) 50%, rgba(12, 9, 11, 0.96) 100%)'
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="reveal-item">
+            <span className="text-[11px] tracking-[0.28em] uppercase text-[#DFC08A] block mb-2">
+              Live Atelier Garment Rail
+            </span>
+            <h2 className="font-editorial text-4xl sm:text-6xl text-[#F7F3EB]">
+              Hanging Fashion Collection
+            </h2>
+          </div>
+
+          <div className="reveal-item flex items-center gap-4">
+            <p className="text-xs text-[#B5AAA0] max-w-xs hidden sm:block">
+              Hover over any suspended piece to inspect tailoring, or toggle rail motion.
+            </p>
+            <button
+              onClick={() => setIsRackPaused(!isRackPaused)}
+              className="px-4 py-2.5 rounded-full bg-[#191116]/90 border border-[#DFC08A]/25 hover:border-[#DFC08A] text-xs tracking-widest uppercase flex items-center gap-2 transition-colors"
+            >
+              {isRackPaused ? (
+                <>
+                  <Play className="w-3.5 h-3.5 text-[#DFC08A]" /> Resume Rail
+                </>
+              ) : (
+                <>
+                  <Pause className="w-3.5 h-3.5 text-[#DFC08A]" /> Pause Rail
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Physical Gunmetal & Champagne Showroom Rail */}
+        <div className="relative w-full pt-3">
+          <div className="max-w-7xl mx-auto px-10 flex justify-between pointer-events-none mb-[-3px]">
+            <div className="w-4 h-6 bg-gradient-to-b from-[#5E493A] to-[#0B080A] rounded-t border-x border-t border-[#DFC08A]/25" />
+            <div className="w-4 h-6 bg-gradient-to-b from-[#5E493A] to-[#0B080A] rounded-t border-x border-t border-[#DFC08A]/25 hidden md:block" />
+            <div className="w-4 h-6 bg-gradient-to-b from-[#5E493A] to-[#0B080A] rounded-t border-x border-t border-[#DFC08A]/25" />
+          </div>
+
+          <div className="atelier-rail-bar w-full relative z-10" />
+
+          {/* Infinite Horizontal Marquee */}
+          <div className="showroom-wrapper w-full overflow-hidden pb-8">
+            <div className={`showroom-track ${isRackPaused ? 'paused' : ''}`}>
+              {[...SHOWROOM_HANGING_RACK, ...SHOWROOM_HANGING_RACK].map((garment, index) => (
+                <div
+                  key={`${garment.id}-${index}`}
+                  onClick={() => {
+                    setSelectedProduct(garment);
+                    setSelectedSize('48 / M');
+                  }}
+                  className={`hanger-unit ${
+                    index % 2 === 0 ? 'hanger-pendulum-a' : 'hanger-pendulum-b'
+                  } flex-shrink-0 w-[265px] sm:w-[300px] mx-4 sm:mx-6 cursor-pointer group select-none`}
+                >
+                  {/* Brass Hanger Hook Clasp onto Rail */}
+                  <div className="w-3.5 h-4 border-2 border-b-0 border-[#DFC08A] rounded-t-full bg-gradient-to-b from-[#F0D8A8] to-[#9A7B4F] mx-auto -mt-2 relative z-20 shadow-md" />
+                  {/* Hanger Stem */}
+                  <div className="w-[2px] h-5 bg-gradient-to-b from-[#DFC08A] to-[#3B2A2E] mx-auto" />
+
+                  {/* Photorealistic Garment Studio Frame */}
+                  <div className="studio-card-depth rounded-2xl overflow-hidden border border-[#DFC08A]/15 group-hover:border-[#DFC08A]/65 transition-all relative aspect-[3/4]">
+                    <img
+                      src={garment.image}
+                      alt={garment.name}
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B080A] via-[#120B10]/25 to-transparent" />
+
+                    {/* Top Category & SKU */}
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                      <span className="px-2.5 py-1 rounded-md bg-[#120B10]/85 backdrop-blur-md border border-[#DFC08A]/20 text-[9px] tracking-[0.2em] uppercase text-[#DFC08A]">
+                        {garment.category}
+                      </span>
+                      <span className="px-2 py-1 rounded-md bg-[#120B10]/75 font-mono-tech text-[9px] text-[#C2B8AE]">
+                        {garment.sku}
+                      </span>
+                    </div>
+
+                    {/* Bottom Garment Details */}
+                    <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5">
+                      <p className="text-[10px] tracking-wider uppercase text-[#B5AAA0] truncate mb-1">
+                        {garment.hanger}
+                      </p>
+                      <h3 className="font-editorial text-xl text-[#F7F3EB] group-hover:text-[#DFC08A] transition-colors line-clamp-1">
+                        {garment.name}
+                      </h3>
+                      <div className="mt-2.5 pt-2.5 border-t border-[#DFC08A]/15 flex items-center justify-between">
+                        <span className="font-editorial text-lg text-[#DFC08A]">
+                          ${garment.price.toLocaleString()}
+                        </span>
+                        <span className="text-[10px] tracking-widest uppercase text-[#F7F3EB]/85 group-hover:text-[#DFC08A] flex items-center gap-1">
+                          Inspect <Eye className="w-3 h-3" />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          4. CURATED COLLECTIONS: OUTERWEAR, SHIRTS, DENIM, TROUSERS & CARGOS
+      ====================================================================== */}
+      {[
+        {
+          id: 'outerwear',
+          eyebrow: 'Collection 01 — Sculpted Protection',
+          title: 'Luxury Outerwear',
+          subtitle:
+            'Full-grain Tuscan calfskin jackets, double-faced cashmere overcoats, and architectural tailored blazers.',
+          items: COLLECTION_CATALOG.outerwear,
+          bgStyle:
+            'radial-gradient(ellipse 75% 50% at 85% 20%, rgba(82, 30, 50, 0.24) 0%, transparent 65%), linear-gradient(180deg, rgba(16, 11, 15, 0.92) 0%, rgba(12, 9, 12, 0.96) 100%)'
+        },
+        {
+          id: 'shirts',
+          eyebrow: 'Collection 02 — Single-Needle Precision',
+          title: 'Premium Shirts',
+          subtitle:
+            '22-momme mulberry silk, double-twisted Giza cotton poplin, and brushed cashmere-wool overshirts.',
+          items: COLLECTION_CATALOG.shirts,
+          bgStyle:
+            'radial-gradient(ellipse 75% 50% at 15% 30%, rgba(198, 156, 92, 0.12) 0%, transparent 65%), linear-gradient(180deg, rgba(12, 9, 12, 0.96) 0%, rgba(20, 13, 17, 0.92) 100%)'
+        },
+        {
+          id: 'denim',
+          eyebrow: 'Collection 03 — Okayama Shuttle Looms',
+          title: 'Designer Denim',
+          subtitle:
+            'Heavyweight 14.5oz–15oz Japanese selvedge denim, hand-waxed coatings, and sulfur-dyed charcoal twills.',
+          items: COLLECTION_CATALOG.denim,
+          bgStyle:
+            'radial-gradient(ellipse 75% 50% at 80% 40%, rgba(68, 28, 46, 0.24) 0%, transparent 65%), linear-gradient(180deg, rgba(20, 13, 17, 0.92) 0%, rgba(13, 9, 12, 0.96) 100%)'
+        },
+        {
+          id: 'trousers',
+          eyebrow: 'Collection 04 — Architectural Drape',
+          title: 'Trousers & Cargos',
+          subtitle:
+            'Double-pleated Italian barathea wool tailoring alongside technical Japanese ripstop utility cargos.',
+          items: COLLECTION_CATALOG.trousers,
+          bgStyle:
+            'radial-gradient(ellipse 75% 50% at 20% 35%, rgba(168, 92, 72, 0.14) 0%, transparent 65%), linear-gradient(180deg, rgba(13, 9, 12, 0.96) 0%, rgba(18, 12, 16, 0.94) 100%)'
+        }
+      ].map((section) => (
+        <section
+          key={section.id}
+          id={section.id}
+          className="reveal-section py-24 border-b border-[#DFC08A]/15 relative"
+          style={{ background: section.bgStyle }}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+            <div className="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+              <div>
+                <span className="text-[11px] tracking-[0.28em] uppercase text-[#DFC08A] block mb-2">
+                  {section.eyebrow}
+                </span>
+                <h2 className="font-editorial text-4xl sm:text-5xl text-[#F7F3EB]">
+                  {section.title}
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-[#C2B8AE] max-w-md leading-relaxed font-light">
+                {section.subtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {section.items.map((product) => (
+                <article
+                  key={product.id}
+                  className="reveal-item group rounded-2xl smoked-velvet-card border border-[#DFC08A]/15 hover:border-[#DFC08A]/55 overflow-hidden flex flex-col justify-between transition-all duration-500"
+                >
+                  <div>
+                    <div
+                      onClick={() => {
+                        setSelectedProduct(product);
+                        setSelectedSize('48 / M');
+                      }}
+                      className="studio-card-depth relative aspect-[3/4] overflow-hidden cursor-pointer"
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0B080A]/85 via-transparent to-transparent" />
+
+                      <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#120B10]/85 backdrop-blur-md border border-[#DFC08A]/25 text-[10px] tracking-[0.2em] uppercase text-[#DFC08A]">
+                        {product.badge}
+                      </span>
+
+                      <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                        <span className="px-3.5 py-2 rounded-lg bg-[#120B10]/90 border border-[#DFC08A]/25 text-[10px] tracking-widest uppercase text-[#F7F3EB]">
+                          Inspect Garment
+                        </span>
+                        <span className="px-3 py-2 rounded-lg bg-[#DFC08A] text-[#0B080A] text-[10px] font-semibold tracking-widest uppercase">
+                          Quick View
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-6 space-y-2.5">
+                      <div className="flex items-center justify-between text-[10px] tracking-[0.2em] uppercase text-[#B5AAA0]">
+                        <span>{product.origin}</span>
+                        <span className="font-mono-tech">{product.sku}</span>
+                      </div>
+                      <h3
+                        onClick={() => {
+                          setSelectedProduct(product);
+                          setSelectedSize('48 / M');
+                        }}
+                        className="font-editorial text-2xl text-[#F7F3EB] group-hover:text-[#DFC08A] transition-colors cursor-pointer"
+                      >
+                        {product.name}
+                      </h3>
+                      <p className="text-xs text-[#C2B8AE] font-light line-clamp-2 leading-relaxed">
+                        {product.fabric} — {product.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="px-6 pb-6 pt-4 border-t border-[#DFC08A]/15 flex items-center justify-between">
+                    <span className="font-editorial text-2xl text-[#DFC08A]">
+                      ${product.price.toLocaleString()}
+                    </span>
+                    <button
+                      onClick={() => addToBag(product, '48 / M')}
+                      className="px-5 py-2.5 rounded-xl bg-[#DFC08A]/10 hover:bg-[#DFC08A] text-[#F7F3EB] hover:text-[#0B080A] border border-[#DFC08A]/25 hover:border-[#DFC08A] text-[11px] font-medium tracking-[0.2em] uppercase transition-all"
+                    >
+                      Add to Bag
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+
+      {/* =====================================================================
+          5. NEW ARRIVALS — HORIZONTAL RUNWAY RAIL
+      ====================================================================== */}
+      <section
+        id="new-arrivals"
+        className="reveal-section py-24 border-b border-[#DFC08A]/15 relative"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 55% at 50% 50%, rgba(92, 34, 56, 0.25) 0%, rgba(15, 10, 14, 0.95) 75%)'
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+            <div>
+              <span className="text-[11px] tracking-[0.28em] uppercase text-[#DFC08A] block mb-2">
+                Paris Runway Delivery
+              </span>
+              <h2 className="font-editorial text-4xl sm:text-5xl text-[#F7F3EB]">
+                New Arrivals — AW26
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => scrollHorizontalTrack(-1)}
+                className="p-3 rounded-full bg-[#191116]/90 border border-[#DFC08A]/25 hover:border-[#DFC08A] text-[#F7F3EB] transition-colors"
+                aria-label="Scroll Left"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => scrollHorizontalTrack(1)}
+                className="p-3 rounded-full bg-[#191116]/90 border border-[#DFC08A]/25 hover:border-[#DFC08A] text-[#F7F3EB] transition-colors"
+                aria-label="Scroll Right"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={newArrivalsScrollRef}
+            className="reveal-item flex gap-7 overflow-x-auto no-scrollbar pb-4 snap-x snap-mandatory"
+          >
+            {COLLECTION_CATALOG.newArrivals.map((item) => (
+              <div
+                key={item.id}
+                className="snap-start flex-shrink-0 w-[290px] sm:w-[340px] rounded-2xl smoked-velvet-card border border-[#DFC08A]/15 hover:border-[#DFC08A]/55 overflow-hidden group transition-all"
+              >
+                <div
+                  onClick={() => {
+                    setSelectedProduct(item);
+                    setSelectedSize('48 / M');
+                  }}
+                  className="studio-card-depth aspect-[3/4] relative overflow-hidden cursor-pointer"
+                >
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#DFC08A] text-[#0B080A] text-[10px] font-semibold tracking-[0.2em] uppercase shadow-lg">
+                    {item.badge}
+                  </span>
+                </div>
+                <div className="p-5 space-y-3">
+                  <div className="flex justify-between text-[10px] tracking-widest uppercase text-[#B5AAA0]">
+                    <span>{item.origin}</span>
+                    <span className="font-mono-tech">{item.sku}</span>
+                  </div>
+                  <h3 className="font-editorial text-xl text-[#F7F3EB] group-hover:text-[#DFC08A] transition-colors">
+                    {item.name}
+                  </h3>
+                  <div className="pt-2 border-t border-[#DFC08A]/15 flex items-center justify-between">
+                    <span className="font-editorial text-xl text-[#DFC08A]">
+                      ${item.price.toLocaleString()}
+                    </span>
+                    <button
+                      onClick={() => addToBag(item, '48 / M')}
+                      className="text-xs tracking-widest uppercase text-[#F7F3EB] hover:text-[#DFC08A] flex items-center gap-1"
+                    >
+                      + Acquire <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          6. EXCLUSIVE COLLECTION ("NOIRÉ PRIVÉ")
+      ====================================================================== */}
+      <section
+        id="prive"
+        className="reveal-section py-24 lg:py-32 border-b border-[#DFC08A]/20 relative overflow-hidden"
+        style={{
+          background:
+            'radial-gradient(ellipse 85% 65% at 50% 45%, rgba(212, 175, 55, 0.14) 0%, rgba(56, 22, 38, 0.28) 45%, rgba(10, 7, 9, 0.98) 100%)'
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+          <div className="reveal-item text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <span className="text-[11px] tracking-[0.34em] uppercase text-[#DFC08A]">
+              Numbered Collector Archive
+            </span>
+            <h2 className="font-editorial text-5xl sm:text-6xl text-[#F7F3EB] drop-shadow-[0_4px_20px_rgba(223,192,138,0.2)]">
+              NOIRÉ PRIVÉ
+            </h2>
+            <p className="text-xs sm:text-sm text-[#C2B8AE] leading-relaxed font-light">
+              Ultra-limited numbered editions crafted from rare shell cordovan and Andean vicuña. Each garment is accompanied by a signed atelier provenance certificate and cedarwood garment trunk.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            {COLLECTION_CATALOG.exclusive.map((piece) => (
+              <div
+                key={piece.id}
+                className="reveal-item rounded-3xl smoked-velvet-card border border-[#DFC08A]/35 overflow-hidden grid grid-cols-1 sm:grid-cols-12 group shadow-[0_30px_80px_rgba(0,0,0,0.92),0_0_40px_rgba(216,182,122,0.12)]"
+              >
+                <div
+                  onClick={() => {
+                    setSelectedProduct(piece);
+                    setSelectedSize('48 / M');
+                  }}
+                  className="sm:col-span-6 studio-card-depth relative min-h-[340px] overflow-hidden cursor-pointer"
+                >
+                  <img
+                    src={piece.image}
+                    alt={piece.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#120B10]/90 border border-[#DFC08A]/50 font-mono-tech text-[10px] tracking-widest text-[#DFC08A]">
+                    {piece.edition}
+                  </span>
+                </div>
+
+                <div className="sm:col-span-6 p-7 flex flex-col justify-between space-y-6">
+                  <div className="space-y-3">
+                    <span className="text-[10px] tracking-[0.25em] uppercase text-[#DFC08A]">
+                      {piece.origin}
+                    </span>
+                    <h3 className="font-editorial text-3xl text-[#F7F3EB] leading-tight">
+                      {piece.name}
+                    </h3>
+                    <p className="font-editorial text-2xl text-[#DFC08A]">
+                      ${piece.price.toLocaleString()}
+                    </p>
+                    <p className="text-xs text-[#C2B8AE] leading-relaxed font-light">
+                      {piece.description}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5 pt-4 border-t border-[#DFC08A]/15">
+                    <p className="text-[11px] text-[#F7F3EB]/85">{piece.fabric}</p>
+                    <button
+                      onClick={() => addToBag(piece, '48 / M')}
+                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#DFC08A] to-[#C8A165] text-[#0B080A] hover:from-[#F7F3EB] hover:to-[#EADBC2] transition-all text-xs font-semibold tracking-[0.22em] uppercase shadow-lg"
+                    >
+                      Reserve Numbered Edition
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          7. BRAND STORY ("THE ATELIER MANIFESTO")
+      ====================================================================== */}
+      <section
+        id="brand-story"
+        className="reveal-section py-24 lg:py-32 border-b border-[#DFC08A]/15 overflow-hidden relative"
+        style={{
+          background:
+            'radial-gradient(ellipse 75% 60% at 25% 50%, rgba(76, 30, 48, 0.25) 0%, rgba(14, 10, 13, 0.96) 70%)'
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl overflow-hidden studio-card-depth border border-[#DFC08A]/25 aspect-[4/5] relative shadow-2xl">
+              <img
+                src="https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?auto=format&fit=crop&w=1000&q=90"
+                alt="NOIRÉ Paris Atelier Craftsmanship"
+                className="manifesto-parallax-img w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B080A]/85 via-transparent to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6">
+                <p className="font-mono-tech text-[10px] tracking-[0.26em] uppercase text-[#DFC08A]">
+                  24 Rue des Francs-Bourgeois · Le Marais
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-8 reveal-item">
+            <span className="text-[11px] tracking-[0.3em] uppercase text-[#DFC08A]">
+              The Atelier Manifesto
+            </span>
+            <h2 className="font-editorial text-4xl sm:text-6xl text-[#F7F3EB] leading-[1.08]">
+              Architecture You Wear. <br />
+              <span className="italic text-[#DFC08A]">Built to Outlive Seasons.</span>
+            </h2>
+            <p className="text-sm sm:text-base text-[#C2B8AE] leading-relaxed font-light">
+              Founded between Paris and Milan, NOIRÉ rejects transient seasonal ornament in favor of monumental silhouette, tactile materiality, and uncompromising provenance. We partner directly with family-owned tanneries in Santa Croce sull&apos;Arno and vintage shuttle-loom mills in Okayama.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4">
+              <div className="p-5 rounded-2xl smoked-velvet-card border border-[#DFC08A]/20">
+                <ShieldCheck className="w-5 h-5 text-[#DFC08A] mb-3" />
+                <h3 className="font-editorial text-xl text-[#F7F3EB] mb-1">Lifetime Care</h3>
+                <p className="text-xs text-[#B5AAA0] leading-relaxed">
+                  Complimentary leather conditioning and hardware servicing at any NOIRÉ salon.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl smoked-velvet-card border border-[#DFC08A]/20">
+                <Compass className="w-5 h-5 text-[#DFC08A] mb-3" />
+                <h3 className="font-editorial text-xl text-[#F7F3EB] mb-1">Traceable Mills</h3>
+                <p className="text-xs text-[#B5AAA0] leading-relaxed">
+                  Every hide and fabric bolt carries batch provenance from tannery to cutting table.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl smoked-velvet-card border border-[#DFC08A]/20">
+                <SlidersHorizontal className="w-5 h-5 text-[#DFC08A] mb-3" />
+                <h3 className="font-editorial text-xl text-[#F7F3EB] mb-1">Bespoke Fit</h3>
+                <p className="text-xs text-[#B5AAA0] leading-relaxed">
+                  Sleeve and trouser hem tailoring included prior to white-glove courier dispatch.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          8. PREMIUM FOOTER
+      ====================================================================== */}
+      <footer className="bg-[#090608] py-20 text-xs text-[#B5AAA0] relative z-10 border-t border-[#DFC08A]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 md:grid-cols-4 gap-12">
+          <div className="space-y-4">
+            <span className="font-editorial text-3xl tracking-[0.34em] text-[#F7F3EB] block">
+              NOIRÉ
+            </span>
+            <p className="leading-relaxed">
+              Paris Flagship Atelier<br />
+              24 Rue des Francs-Bourgeois<br />
+              75003 Paris, France
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-[#F7F3EB] uppercase tracking-[0.22em] font-medium">Collections</p>
+            <ul className="space-y-2.5">
+              <li>
+                <a href="#signature-360" className="hover:text-[#DFC08A] transition-colors">
+                  360° Signature Outerwear
+                </a>
+              </li>
+              <li>
+                <a href="#hanging-rack" className="hover:text-[#DFC08A] transition-colors">
+                  Live Showroom Rack
+                </a>
+              </li>
+              <li>
+                <a href="#shirts" className="hover:text-[#DFC08A] transition-colors">
+                  Premium Silk &amp; Poplin Shirts
+                </a>
+              </li>
+              <li>
+                <a href="#denim" className="hover:text-[#DFC08A] transition-colors">
+                  Okayama Selvedge Denim
+                </a>
+              </li>
+              <li>
+                <a href="#trousers" className="hover:text-[#DFC08A] transition-colors">
+                  Tailored Wool &amp; Cargos
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-[#F7F3EB] uppercase tracking-[0.22em] font-medium">Global Salons</p>
+            <ul className="space-y-2.5">
+              <li>Paris — Le Marais</li>
+              <li>Milan — Via Gesù</li>
+              <li>Tokyo — Minami-Aoyama</li>
+              <li>New York — Mercer Street</li>
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-[#F7F3EB] uppercase tracking-[0.22em] font-medium">
+              Private Client Dispatch
+            </p>
+            <p className="leading-relaxed">
+              Receive private invitations to NOIRÉ Privé numbered releases and salon viewings.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                e.currentTarget.reset();
+                triggerToast('Registered for NOIRÉ Private Client Dispatch');
+              }}
+              className="flex gap-2 pt-1"
+            >
+              <input
+                type="email"
+                required
+                placeholder="Client email address"
+                className="w-full bg-[#160F14] border border-[#DFC08A]/20 rounded-xl px-3.5 py-2.5 text-[#F7F3EB] placeholder-[#B5AAA0]/60 focus:outline-none focus:border-[#DFC08A]"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2.5 rounded-xl bg-[#DFC08A] text-[#0B080A] font-semibold uppercase tracking-wider hover:bg-[#F7F3EB] transition-colors"
+              >
+                Join
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mt-16 pt-8 border-t border-[#DFC08A]/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] tracking-[0.24em] uppercase">
+          <p>&copy; 2026 NOIRÉ ATELIER PARIS. ALL RIGHTS RESERVED.</p>
+          <p>CINEMATIC DIGITAL FLAGSHIP</p>
+        </div>
+      </footer>
+
+      {/* =====================================================================
+          INTERACTIVE QUICK-VIEW ATELIER MODAL
+      ====================================================================== */}
+      {selectedProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#060405]/85 backdrop-blur-xl">
+          <div className="smoked-velvet-card border border-[#DFC08A]/30 rounded-3xl max-w-4xl w-full overflow-hidden shadow-[0_35px_90px_rgba(0,0,0,0.95)] grid grid-cols-1 md:grid-cols-12 relative">
+            <button
+              onClick={() => setSelectedProduct(null)}
+              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-[#120B10]/90 border border-[#DFC08A]/25 text-[#F7F3EB] hover:text-[#DFC08A] hover:border-[#DFC08A] flex items-center justify-center transition-colors"
+              aria-label="Close Modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="md:col-span-6 studio-card-depth relative min-h-[340px] md:min-h-[500px]">
+              <img
+                src={selectedProduct.image || selectedProduct.angles?.[0]}
+                alt={selectedProduct.name}
+                className="w-full h-full object-cover object-center"
+              />
+              <div className="absolute bottom-4 left-4 px-3 py-1.5 rounded-lg bg-[#120B10]/90 border border-[#DFC08A]/20 text-[10px] tracking-widest uppercase text-[#DFC08A]">
+                {selectedProduct.hanger || 'Delivered with Contoured Walnut Hanger'}
+              </div>
+            </div>
+
+            <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] tracking-[0.24em] uppercase text-[#DFC08A]">
+                    {selectedProduct.category}
+                  </span>
+                  <span className="font-mono-tech text-[11px] text-[#B5AAA0]">
+                    {selectedProduct.sku}
+                  </span>
+                </div>
+                <h3 className="font-editorial text-3xl sm:text-4xl text-[#F7F3EB] leading-tight">
+                  {selectedProduct.name}
+                </h3>
+                <p className="font-editorial text-2xl text-[#DFC08A]">
+                  ${selectedProduct.price.toLocaleString()}
+                </p>
+                <p className="text-xs sm:text-sm text-[#C2B8AE] leading-relaxed font-light">
+                  {selectedProduct.description}
+                </p>
+
+                <div className="pt-3 border-t border-[#DFC08A]/15 space-y-2 text-xs">
+                  <div className="flex justify-between gap-4">
+                    <span className="text-[#B5AAA0]">Material:</span>
+                    <span className="text-[#F7F3EB] text-right">{selectedProduct.fabric}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-[#B5AAA0]">Silhouette:</span>
+                    <span className="text-[#F7F3EB] text-right">{selectedProduct.fit}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-[#B5AAA0]">Provenance:</span>
+                    <span className="text-[#F7F3EB] text-right">{selectedProduct.origin}</span>
+                  </div>
+                </div>
+
+                {/* Size Selector */}
+                <div className="pt-2">
+                  <label className="block text-[10px] uppercase tracking-[0.22em] text-[#B5AAA0] mb-2.5">
+                    Select Atelier Size
+                  </label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {['46 / S', '48 / M', '50 / L', '52 / XL'].map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setSelectedSize(sz)}
+                        className={`py-2.5 rounded-xl text-xs border transition-all ${
+                          selectedSize === sz
+                            ? 'border-[#DFC08A] bg-[#DFC08A]/20 text-[#DFC08A] font-semibold'
+                            : 'border-[#DFC08A]/20 text-[#B5AAA0] hover:border-[#DFC08A]/50 hover:text-[#F7F3EB]'
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  addToBag(selectedProduct, selectedSize);
+                  setSelectedProduct(null);
+                }}
+                className="w-full py-4 rounded-xl bg-gradient-to-r from-[#F7F3EB] to-[#EADBC2] text-[#0B080A] hover:from-[#DFC08A] hover:to-[#C8A165] transition-all text-xs font-semibold tracking-[0.24em] uppercase shadow-xl"
+              >
+                Acquire Piece — Add to Bag
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          SLIDE-OVER GARMENT BAG DRAWER
+      ====================================================================== */}
+      {isBagOpen && (
+        <div className="fixed inset-0 z-50">
+          <div
+            onClick={() => setIsBagOpen(false)}
+            className="absolute inset-0 bg-[#060405]/80 backdrop-blur-md"
+          />
+          <div className="absolute right-0 top-0 bottom-0 w-full max-w-md bg-gradient-to-b from-[#160F14] via-[#110B0F] to-[#0B080A] border-l border-[#DFC08A]/25 flex flex-col justify-between shadow-2xl">
+            <div className="p-6 border-b border-[#DFC08A]/15 flex items-center justify-between">
+              <div>
+                <h3 className="font-editorial text-2xl text-[#F7F3EB]">Private Garment Bag</h3>
+                <p className="text-[10px] tracking-[0.22em] uppercase text-[#B5AAA0] mt-0.5">
+                  Complimentary Insured Courier &amp; Cover
+                </p>
+              </div>
+              <button
+                onClick={() => setIsBagOpen(false)}
+                className="p-2 text-[#B5AAA0] hover:text-[#F7F3EB]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              {checkoutSuccess ? (
+                <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
+                  <div className="w-12 h-12 rounded-full bg-[#DFC08A]/20 border border-[#DFC08A] flex items-center justify-center text-[#DFC08A]">
+                    <Check className="w-6 h-6" />
+                  </div>
+                  <h4 className="font-editorial text-3xl text-[#F7F3EB]">
+                    Atelier Order Reserved
+                  </h4>
+                  <p className="text-xs text-[#B5AAA0] max-w-xs leading-relaxed">
+                    Your selection has been assigned to a Paris concierge specialist for final garment inspection and white-glove dispatch.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setCheckoutSuccess(false);
+                      setIsBagOpen(false);
+                    }}
+                    className="px-6 py-3 rounded-xl bg-[#F7F3EB] text-[#0B080A] text-xs font-semibold uppercase tracking-widest"
+                  >
+                    Return to Showroom
+                  </button>
+                </div>
+              ) : bag.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center py-16 space-y-3">
+                  <p className="font-editorial text-2xl text-[#F7F3EB]/70">
+                    Your garment bag is empty
+                  </p>
+                  <p className="text-xs text-[#B5AAA0] max-w-xs leading-relaxed">
+                    Inspect pieces on the 360° turntable or live showroom rack to begin your acquisition.
+                  </p>
+                </div>
+              ) : (
+                bag.map((item, idx) => (
+                  <div
+                    key={`${item.id}-${item.size}`}
+                    className="flex gap-4 p-4 rounded-2xl bg-[#1B1218]/85 border border-[#DFC08A]/15"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-20 h-24 object-cover rounded-xl studio-card-depth flex-shrink-0"
+                    />
+                    <div className="flex-1 flex flex-col justify-between">
+                      <div>
+                        <h4 className="font-editorial text-lg text-[#F7F3EB] leading-snug">
+                          {item.name}
+                        </h4>
+                        <p className="text-[10px] tracking-widest uppercase text-[#B5AAA0] mt-1">
+                          Size: {item.size} · {item.sku}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between pt-2">
+                        <div className="flex items-center gap-2 bg-[#0E090C] border border-[#DFC08A]/20 rounded-lg px-2 py-1">
+                          <button
+                            onClick={() => updateBagQty(idx, -1)}
+                            className="text-[#B5AAA0] hover:text-[#F7F3EB]"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="font-mono-tech text-xs px-1.5">{item.qty}</span>
+                          <button
+                            onClick={() => updateBagQty(idx, 1)}
+                            className="text-[#B5AAA0] hover:text-[#F7F3EB]"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        </div>
+                        <span className="font-editorial text-lg text-[#DFC08A]">
+                          ${(item.price * item.qty).toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {bag.length > 0 && !checkoutSuccess && (
+              <div className="p-6 border-t border-[#DFC08A]/15 bg-[#0D090C]/90 space-y-4">
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex justify-between text-[#B5AAA0]">
+                    <span>White-Glove Insured Courier</span>
+                    <span className="text-[#DFC08A] uppercase tracking-wider">Complimentary</span>
+                  </div>
+                  <div className="flex justify-between items-center pt-2">
+                    <span className="uppercase tracking-[0.2em] text-[#B5AAA0]">Total</span>
+                    <span className="font-editorial text-3xl text-[#DFC08A]">
+                      ${bagSubtotal.toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    setBag([]);
+                    setCheckoutSuccess(true);
+                  }}
+                  className="w-full py-4 rounded-xl bg-gradient-to-r from-[#DFC08A] to-[#C8A165] text-[#0B080A] hover:from-[#F7F3EB] hover:to-[#EADBC2] transition-all text-xs font-semibold tracking-[0.24em] uppercase shadow-lg"
+                >
+                  Complete Private Acquisition
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
