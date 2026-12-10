@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   ShoppingBag,
   X,
-  Plus,
+  Plus, 
   Minus,
   ArrowUpRight,
   RotateCw,
